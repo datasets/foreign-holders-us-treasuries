@@ -1,0 +1,189 @@
+{
+  "name": "foreign-holders-us-treasuries",
+  "title": "Foreign holders of US Treasury securities",
+  "description": "How much US government debt each major foreign country holds, every month since 2000, from the US Treasury. China has more than halved its holdings since 2013, to $559 billion, and now holds less than Japan ($1.09 trillion) and the UK ($945 billion).",
+  "keywords": [
+    "foreign holders of us treasuries",
+    "us treasury securities",
+    "china us debt holdings",
+    "japan treasury holdings",
+    "tic data",
+    "us government debt"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain: a work of the US Department of the Treasury.",
+      "path": "https://www.usa.gov/government-works"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Treasury, Major Foreign Holders of Treasury Securities, history (mfhhis01.csv)",
+      "path": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/mfhhis01.csv"
+    },
+    {
+      "title": "US Treasury, TIC Table 5: Major Foreign Holders of Treasury Securities (latest 13 months)",
+      "path": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.txt"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 75,
+    "gate": {
+      "resources": {
+        "holdings": {
+          "minRows": 12000,
+          "key": [
+            "month",
+            "holder"
+          ],
+          "dateField": "month"
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/foreign-holders-us-treasuries.csv",
+      "name": "holdings",
+      "title": "Holdings of US Treasury securities by major foreign holder and month since 2000",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "holder"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "yearmonth",
+            "description": "Month (holdings at the end of it)."
+          },
+          {
+            "name": "holder",
+            "type": "string",
+            "description": "Country (as the Treasury names it, e.g. 'China, Mainland'; Belgium-Luxembourg before June 2002) or aggregate."
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "description": "country, or aggregate (grand total, all other, foreign official holdings and their split, regional groups shown until they were discontinued).",
+            "constraints": {
+              "enum": [
+                "country",
+                "aggregate"
+              ]
+            }
+          },
+          {
+            "name": "holdings_billion_usd",
+            "type": "number",
+            "description": "Holdings of US Treasury bills, bonds and notes, billions of US dollars.",
+            "unit": "billion USD"
+          },
+          {
+            "name": "series_break",
+            "type": "boolean",
+            "description": "true where the month starts a new series (annual benchmark surveys each June 2002-2011, March 2000, December 2011)."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "top3",
+      "title": "China has more than halved its US Treasury holdings since 2013; Japan and the UK now hold more",
+      "description": "Holdings of US Treasury securities, billions of dollars, monthly since 2000, for Japan, China (mainland) and the United Kingdom. China peaked at $1.32 trillion in November 2013; in October 2026 it held $559 billion, Japan $1.09 trillion and the UK $945 billion.",
+      "resources": [
+        "holdings"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "filter": {
+              "field": "holder",
+              "oneOf": [
+                "Japan",
+                "China, Mainland",
+                "United Kingdom"
+              ]
+            }
+          },
+          {
+            "calculate": "toNumber(datum.holdings_billion_usd)",
+            "as": "v"
+          },
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + '-01')",
+            "as": "d"
+          },
+          {
+            "calculate": "datum.holder === 'China, Mainland' ? 'China' : datum.holder",
+            "as": "label"
+          }
+        ],
+        "mark": {
+          "type": "line",
+          "strokeWidth": 2
+        },
+        "encoding": {
+          "x": {
+            "field": "d",
+            "type": "temporal",
+            "title": null,
+            "axis": {
+              "format": "%Y"
+            }
+          },
+          "y": {
+            "field": "v",
+            "type": "quantitative",
+            "title": "Holdings of US Treasuries ($ billion)"
+          },
+          "color": {
+            "field": "label",
+            "type": "nominal",
+            "title": null,
+            "sort": [
+              "Japan",
+              "China",
+              "United Kingdom"
+            ],
+            "scale": {
+              "range": [
+                "#111827",
+                "#b91c1c",
+                "#2563eb"
+              ]
+            }
+          },
+          "tooltip": [
+            {
+              "field": "label",
+              "title": "Holder"
+            },
+            {
+              "field": "month",
+              "title": "Month"
+            },
+            {
+              "field": "v",
+              "title": "$ billion",
+              "format": ",.1f"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
