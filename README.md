@@ -1,4 +1,4 @@
-How much US government debt each major foreign country holds, every month since 2000, from the US Treasury. China has more than halved its holdings since 2013, to $559 billion, and now holds less than Japan ($1.09 trillion) and the UK ($945 billion). Updated monthly.
+China has more than halved its holdings of US Treasuries since 2013, to $559 billion, and now holds less than Japan ($1.09 trillion) and the UK ($945 billion). How much US government debt each major foreign country holds, every month since 2000, from the US Treasury. Updated monthly.
 
 ## What stands out
 
